@@ -1,0 +1,66 @@
+name: Publish
+
+# Publishes the convention plugins to GitHub Packages whenever `version` in gradle.properties has no
+# `v<version>` tag yet, then tags the commit. Re-runs are safe: a released version is skipped.
+# Only version strings are handled or logged.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - gradle.properties
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # push the release tag
+      packages: write   # publish to GitHub Packages
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          fetch-tags: true
+
+      - name: Check whether version already has a release tag
+        id: check
+        run: |
+          VERSION="$(grep -E '^version=' gradle.properties | head -n1 | cut -d= -f2 | tr -d '[:space:]')"
+          if [ -z "$VERSION" ]; then
+            echo "::error::Could not read version from gradle.properties"
+            exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            echo "v$VERSION is already released; skipping."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "v$VERSION has no release tag yet; publishing."
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v6
+        if: steps.check.outputs.changed == 'true'
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - uses: gradle/actions/setup-gradle@v6
+        if: steps.check.outputs.changed == 'true'
+
+      - name: Build and publish
+        if: steps.check.outputs.changed == 'true'
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew build publish --stacktrace
+
+      - name: Tag the release
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          git tag "v${{ steps.check.outputs.version }}"
+          git push origin "v${{ steps.check.outputs.version }}"
