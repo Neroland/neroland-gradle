@@ -3,7 +3,15 @@
 All notable changes to the Neroland convention plugins. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [0.1.0] - unreleased
+## [0.1.1] - 2026-12-02
+
+### Fixed
+
+- Forge 1.20-1.20.4 nodes of a mod with no mixins (`mixinConfigs = emptyList()`) failed in `processResources`
+  ("must provide at least one pattern to match"). Such a mod now also gets no refmap, no mixin mappings in the
+  release-jar rename and no `MixinConfigs` manifest entry.
+
+## [0.1.0] - 2026-12-02
 
 ### Added
 

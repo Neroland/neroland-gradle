@@ -391,7 +391,7 @@ fun Project.configureFromSettings() {
                 filesMatching("**/*.mixins.json") {
                     filter { line: String -> line.replace("JAVA_21", "JAVA_17") }
                 }
-                if (isForgeBranch) {
+                if (isForgeBranch && mixinConfigs.isNotEmpty()) {
                     filesMatching(mixinConfigs) {
                         filter { line: String -> line.replace("\"minVersion\": \"0.8\",", "\"minVersion\": \"0.8\",\n  \"refmap\": \"$modId.refmap.json\",") }
                     }
