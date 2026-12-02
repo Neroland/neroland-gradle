@@ -125,18 +125,21 @@ dependencies {
 if (legacyForge) {
     val renamer = extensions.getByType<RenamerExtension>()
     renamer.mappings.from(minecraft.dependency.toSrgFile)
-    renamer.enableMixinRefmaps {
-        settings.mixinConfigs.forEach { config(it) }
-        refMap.set("${settings.modId}.refmap.json")
-    }
-    tasks.named<Jar>("jar") {
-        manifest.attributes(mapOf("MixinConfigs" to settings.mixinConfigs.joinToString(",")))
+    // A mod without mixins gets no refmap and no MixinConfigs manifest entry.
+    if (settings.mixinConfigs.isNotEmpty()) {
+        renamer.enableMixinRefmaps {
+            settings.mixinConfigs.forEach { config(it) }
+            refMap.set("${settings.modId}.refmap.json")
+        }
+        tasks.named<Jar>("jar") {
+            manifest.attributes(mapOf("MixinConfigs" to settings.mixinConfigs.joinToString(",")))
+        }
     }
     val bundled = tasks.named<Jar>("jarJar") {
         archiveClassifier.set("dev-all")
     }
     renamer.classes("renameReleaseJar", bundled) {
-        mappings(renamer.mixin.generatedMappings)
+        if (settings.mixinConfigs.isNotEmpty()) mappings(renamer.mixin.generatedMappings)
         archiveClassifier.set("all")
     }
     tasks.named("assemble") { dependsOn("renameReleaseJar") }
