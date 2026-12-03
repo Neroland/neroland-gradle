@@ -3,6 +3,33 @@
 All notable changes to the Neroland convention plugins. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-03
+
+### Fixed
+
+- Fabric nodes on obfuscated lines requested `jei-<mc>-common-api-intermediary`, which JEI publishes only for 1.20.1
+  (from 15.18.0.78), 1.21.1 (from 19.16.5.187), 1.21.5 (from 21.3.0.17) and 1.21.7-1.21.11, so 1.20, 1.20.2, 1.20.4,
+  1.20.6 and 1.21.4 failed to resolve unless the mod set `jei_fabric_<mc>=false`. The Fabric convention now picks the
+  JEI artifacts from a per-line table (`JeiFabric`, checked against `maven.blamejared.com`):
+  - lines with the intermediary common API keep the 0.1.x dependencies;
+  - lines with Fabric jars but no intermediary API compile against the Mojang-named `common-api` and take
+    `fabric-api` / `fabric` through Loom's remap without their transitive (Mojang-named) modules;
+  - lines or versions with no Fabric JEI build (1.21.4, 1.21.5 before 21.3.0.17) get the common API only;
+  - lines where JEI publishes nothing (1.20.3, 1.20.5, 1.21.2, 1.21.3, 1.21.6) skip JEI with a log line.
+
+  `jei_fabric_<mc>=false` still forces the common API only; mods no longer need it as a workaround.
+
+### Added
+
+- Google's Maven Central mirror (`https://maven-central.storage-download.googleapis.com/maven2/`) ahead of
+  `mavenCentral()` in the project repositories of every node (controller), the Forge node's repositories, the
+  settings plugin's `pluginManagement` repositories and this repository's own build, because Central returns HTTP 429
+  to parallel matrix builds. Central stays as the fallback. The mirror is releases-only and skips groups that are never
+  on Central (`CentralMirror.NON_CENTRAL_GROUPS`). Turn it off with `neroland.centralMirror=false`.
+- The settings plugin is resolved before it can add repositories, so the mirror reaches the plugins' own
+  dependencies only if a mod adds it to its `settings.gradle.kts` `pluginManagement` block; the README shows the
+  snippet.
+
 ## [0.1.1] - 2026-12-02
 
 ### Fixed

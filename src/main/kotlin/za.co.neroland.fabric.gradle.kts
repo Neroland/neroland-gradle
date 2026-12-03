@@ -1,5 +1,7 @@
 import net.fabricmc.loom.api.LoomGradleExtensionAPI
 import org.gradle.plugins.ide.eclipse.model.EclipseModel
+import za.co.neroland.gradle.JeiFabric
+import za.co.neroland.gradle.JeiFabricLayout
 import za.co.neroland.gradle.RecipeViewers
 import za.co.neroland.gradle.neroland
 import za.co.neroland.gradle.nerolandCoreNotation
@@ -57,19 +59,44 @@ dependencies {
     "include"("io.sentry:sentry:${settings.sentryVersion}")
 
     // JEI: compile-time API only, the mod is runtime-only (dev). On obfuscated lines JEI's Fabric artifacts are
-    // intermediary-named and go through Loom's remap; `jei_fabric_<mc>=false` marks a line with no Fabric JEI
-    // build (common API only).
+    // intermediary-named and go through Loom's remap. Which artifacts exist differs per line and JEI version
+    // (JeiFabric): lines without the intermediary common API compile against the Mojang-named one, lines without
+    // Fabric jars get the common API only, and lines with no JEI at all get nothing. `jei_fabric_<mc>=false` still
+    // forces the common API only.
     viewers.jeiVersion?.let { jei ->
-        if (obfuscated && node.prop("jei_fabric_$mc") != "false") {
-            "modCompileOnly"("mezz.jei:jei-$mc-common-api-intermediary:$jei")
-            "modCompileOnly"("mezz.jei:jei-$mc-fabric-api:$jei")
-            "modRuntimeOnly"("mezz.jei:jei-$mc-fabric:$jei")
-        } else if (obfuscated) {
-            "compileOnly"("mezz.jei:jei-$mc-common-api:$jei")
+        val layout = if (obfuscated) {
+            JeiFabric.layout(mc, jei, fabricOptOut = node.prop("jei_fabric_$mc") == "false")
         } else {
-            "compileOnly"("mezz.jei:jei-$mc-common-api:$jei")
-            "compileOnly"("mezz.jei:jei-$mc-fabric-api:$jei")
-            "runtimeOnly"("mezz.jei:jei-$mc-fabric:$jei")
+            null
+        }
+        when (layout) {
+            JeiFabricLayout.INTERMEDIARY_API -> {
+                "modCompileOnly"("mezz.jei:jei-$mc-common-api-intermediary:$jei")
+                "modCompileOnly"("mezz.jei:jei-$mc-fabric-api:$jei")
+                "modRuntimeOnly"("mezz.jei:jei-$mc-fabric:$jei")
+            }
+            JeiFabricLayout.MOJMAP_API -> {
+                // The Fabric jars' POMs name Mojang-named modules; the runtime jar already contains all of JEI.
+                "compileOnly"("mezz.jei:jei-$mc-common-api:$jei")
+                "modCompileOnly"("mezz.jei:jei-$mc-fabric-api:$jei") { isTransitive = false }
+                "modRuntimeOnly"("mezz.jei:jei-$mc-fabric:$jei") { isTransitive = false }
+            }
+            JeiFabricLayout.COMMON_API_ONLY -> {
+                if (node.prop("jei_fabric_$mc") != "false") {
+                    project.logger.info(
+                        "JEI $jei has no Fabric build for Minecraft $mc: :fabric:$mc compiles against the common API only.",
+                    )
+                }
+                "compileOnly"("mezz.jei:jei-$mc-common-api:$jei")
+            }
+            JeiFabricLayout.NONE -> project.logger.lifecycle(
+                "JEI publishes no artifacts for Minecraft $mc: :fabric:$mc skips JEI (jei_version_$mc=$jei is ignored).",
+            )
+            null -> {
+                "compileOnly"("mezz.jei:jei-$mc-common-api:$jei")
+                "compileOnly"("mezz.jei:jei-$mc-fabric-api:$jei")
+                "runtimeOnly"("mezz.jei:jei-$mc-fabric:$jei")
+            }
         }
     }
     // EMI ships one jar per loader with its API inside. The dev client loads it only with -PwithEmi.
