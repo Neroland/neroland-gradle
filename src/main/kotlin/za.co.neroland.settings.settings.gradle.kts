@@ -1,4 +1,6 @@
 import dev.kikugie.stonecutter.settings.StonecutterSettingsExtension
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+import za.co.neroland.gradle.CentralMirror
 import za.co.neroland.gradle.NerolandSettingsExtension
 
 // za.co.neroland.settings: the Stonecutter version tree every Neroland mod uses.
@@ -9,6 +11,27 @@ import za.co.neroland.gradle.NerolandSettingsExtension
 // `common` is NOT a node: it is shared source pulled into every node by the controller. The plugin versions
 // (Stonecutter, ModDevGradle, Loom, ForgeGradle, JarJar, Renamer, foojay) come from this plugin's own
 // dependencies, so a mod's settings.gradle.kts lists none of them.
+
+// Google's Maven Central mirror at the front of the plugin repositories, for plugins resolved after this one (the
+// convention plugins themselves and everything they pin are resolved before this runs, through the repositories in
+// the mod's own pluginManagement block; see the README). The project repositories get it from the controller.
+// `neroland.centralMirror=false` turns it off.
+if (CentralMirror.enabled(providers)) {
+    val pluginRepos = settings.pluginManagement.repositories
+    val present = pluginRepos.any { it is MavenArtifactRepository && it.url.toString() == CentralMirror.URL }
+    if (!present) {
+        val mirror = pluginRepos.maven {
+            name = "MavenCentralMirror"
+            url = java.net.URI(CentralMirror.URL)
+            mavenContent {
+                releasesOnly()
+                CentralMirror.NON_CENTRAL_GROUPS.forEach { excludeGroupByRegex(it) }
+            }
+        }
+        pluginRepos.remove(mirror)
+        pluginRepos.addFirst(mirror)
+    }
+}
 
 pluginManager.apply("org.gradle.toolchains.foojay-resolver-convention")
 pluginManager.apply("dev.kikugie.stonecutter")

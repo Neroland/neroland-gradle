@@ -41,17 +41,30 @@ pluginManagement {
                 content { includeGroupByRegex("""za\.co\.neroland(\..+)?""") }
             }
         }
-        gradlePluginPortal()
-        mavenCentral()
         maven("https://maven.fabricmc.net/")
         maven("https://maven.neoforged.net/releases/")
         maven("https://maven.minecraftforge.net/")
         maven("https://maven.kikugie.dev/releases")
+        // Optional: Google's Maven Central mirror for the plugins' own dependencies (see "Maven Central mirror").
+        if (providers.gradleProperty("neroland.centralMirror").orNull != "false") {
+            maven {
+                name = "MavenCentralMirror"
+                url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+                mavenContent {
+                    releasesOnly()
+                    excludeGroupByRegex("""za\.co\.neroland(\..+)?""")
+                    excludeGroupByRegex("""net\.(fabricmc|neoforged|minecraftforge)(\..+)?""")
+                    excludeGroupByRegex("""dev\.kikugie(\..+)?""")
+                }
+            }
+        }
+        gradlePluginPortal()
+        mavenCentral()
     }
 }
 
 plugins {
-    id("za.co.neroland.settings") version "0.1.0"
+    id("za.co.neroland.settings") version "0.2.0"
 }
 
 rootProject.name = "mymod"
@@ -91,7 +104,43 @@ plugins {
 `gradle.properties` keeps every key the scripts used before: `mod_id`, `mod_name`, `mod_version`, `mod_group_id`,
 `mod_authors`, `mod_license`, `mc_versions`, `fabric_loader_version`, and the per-line pins
 (`neo_version_<mc>`, `forge_version_<mc>`, `fabric_api_version_<mc>`, optional `jei_version_<mc>`,
-`emi_file_<loader>_<mc>`, `emi_version_<mc>`, `mc_floor_<mc>`, `mc_ceiling_<mc>`, `nerolandcore_version`).
+`jei_fabric_<mc>` (`false` = common API only on Fabric), `emi_file_<loader>_<mc>`, `emi_version_<mc>`, `mc_floor_<mc>`,
+`mc_ceiling_<mc>`, `nerolandcore_version`). Optional `neroland.centralMirror=false` turns the Maven Central mirror off.
+
+## Maven Central mirror
+
+Maven Central answers the parallel builds of a full cell matrix with HTTP 429. Every Maven Central lookup the
+plugins declare therefore goes to Google's mirror first,
+`https://maven-central.storage-download.googleapis.com/maven2/`, with `mavenCentral()` kept right after it as the
+fallback (Gradle moves on after a 404). The mirror is releases-only and is never asked for groups that are not on
+Central (Mojang, Fabric, NeoForge, Forge, MCP, JEI, CurseMaven, EMI, Stonecutter, Neroland); the list is
+`CentralMirror.NON_CENTRAL_GROUPS`.
+
+- Project repositories (every loader node, from the controller) and the Forge node's own repositories use it.
+- The settings plugin puts it first in `pluginManagement` for plugins resolved after it. The settings plugin itself,
+  and the plugins it pins (Loom, ModDevGradle, ForgeGradle, Stonecutter, foojay) with their dependencies, are resolved
+  before it runs, through the mod's own `pluginManagement` block. A mod that wants the mirror there too adds it to
+  that block, as in the example above, ahead of `gradlePluginPortal()` and `mavenCentral()`.
+- Turn it off with `-Pneroland.centralMirror=false` or `neroland.centralMirror=false` in `gradle.properties` (also
+  `~/.gradle/gradle.properties`). The flag is read by the plugins and by the snippet above.
+
+The mirror is fetched over HTTPS like Central and carries no credentials; it only sees artifact coordinates.
+
+## JEI on Fabric
+
+JEI publishes different artifacts per Minecraft line and version, so a Fabric node picks its JEI dependencies from
+`jei_version_<mc>` and a table in `JeiFabric` (checked against `maven.blamejared.com`):
+
+| Lines | Compile | Dev runtime |
+|-------|---------|-------------|
+| 26.x (de-obfuscated) | `common-api`, `fabric-api` | `fabric` |
+| 1.20.1 (JEI 15.18.0.78+), 1.21.1 (19.16.5.187+), 1.21.5 (21.3.0.17+), 1.21.7-1.21.11 | `common-api-intermediary`, `fabric-api` (remapped) | `fabric` (remapped) |
+| 1.20, 1.20.2, 1.20.4, 1.20.6, 1.21, and the older JEI builds above | `common-api` (Mojang names), `fabric-api` (remapped, non-transitive) | `fabric` (remapped, non-transitive) |
+| 1.21.4, 1.21.5 before 21.3.0.17 | `common-api` only (no Fabric JEI build) | none |
+| 1.20.3, 1.20.5, 1.21.2, 1.21.3, 1.21.6 | none: JEI publishes nothing; the node logs that it skips JEI | none |
+
+`jei_fabric_<mc>=false` still forces the common API only on an obfuscated line. It is no longer needed to work
+around a missing artifact.
 
 ## `neroland { }` reference (stonecutter.gradle.kts)
 
@@ -105,7 +154,7 @@ Every default is Neroland Core's behaviour.
 | `dependsOnCore` | `false` | Adds Neroland Core (`nerolandcore_version`): GitHub Packages repository, the per-loader dependency (`implementation`, `modImplementation` on obfuscated Fabric) and the `nerolandcore_version` / `nerolandcore_version_range` (`[v,2.0)`) tokens. |
 | `sibling(id, repo = id, group)` / `siblings(...)` | none | Repository for a sibling Nero mod on GitHub Packages. Declare the dependency yourself, e.g. `nerolandNode.siblingCompileOnly("neroeconomy", v)`. |
 | `mavenLocalFirst` | on with Core or siblings | `mavenLocal()` first in every node. |
-| `recipeViewers` | `true` | BlameJared + CurseMaven repositories and the JEI/EMI dependencies when their keys exist. |
+| `recipeViewers` | `true` | BlameJared + CurseMaven repositories and the JEI/EMI dependencies when their keys exist (Fabric: see [JEI on Fabric](#jei-on-fabric)). |
 | `terraformersMaven` | on if any `emi_version_*` key | TerraformersMC repository for official EMI. |
 | `coreRenames` | `true` | Start the legacy rename list with Core's baseline (`NerolandExtension.CORE_RENAMES`). |
 | `rename(below, from, to)` | none | Appends a regex rename applied to `common/` for nodes below `below`. |

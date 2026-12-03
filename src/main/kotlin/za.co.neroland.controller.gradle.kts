@@ -15,6 +15,7 @@ import za.co.neroland.gradle.writeLegacyItemModels
 import za.co.neroland.gradle.writeLegacyPackMeta
 import za.co.neroland.gradle.writeLegacyRecipes
 import za.co.neroland.gradle.legacyMatchTool
+import za.co.neroland.gradle.nerolandMavenCentral
 import za.co.neroland.gradle.relPath
 import java.io.File
 import java.util.Properties
@@ -125,7 +126,8 @@ fun Project.configureFromSettings() {
                 }
             }
         }
-        mavenCentral()
+        // Maven Central through Google's mirror first (Central answers matrix builds with 429), Central as fallback.
+        nerolandMavenCentral(providers)
         maven("https://maven.fabricmc.net/")
         maven("https://maven.neoforged.net/releases/")
         maven("https://maven.minecraftforge.net/")
