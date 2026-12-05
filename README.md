@@ -64,7 +64,7 @@ pluginManagement {
 }
 
 plugins {
-    id("za.co.neroland.settings") version "0.2.0"
+    id("za.co.neroland.settings") version "0.2.1"
 }
 
 rootProject.name = "mymod"
@@ -114,7 +114,9 @@ plugins declare therefore goes to Google's mirror first,
 `https://maven-central.storage-download.googleapis.com/maven2/`, with `mavenCentral()` kept right after it as the
 fallback (Gradle moves on after a 404). The mirror is releases-only and is never asked for groups that are not on
 Central (Mojang, Fabric, NeoForge, Forge, MCP, JEI, CurseMaven, EMI, Stonecutter, Neroland); the list is
-`CentralMirror.NON_CENTRAL_GROUPS`.
+`CentralMirror.NON_CENTRAL_GROUPS`. `mavenCentral()` itself, the loader mavens and BlameJared are never asked for
+Neroland artifacts (`za.co.neroland.*`, `CentralMirror.NERO_GROUP`): those come only from mavenLocal and GitHub
+Packages.
 
 - Project repositories (every loader node, from the controller) and the Forge node's own repositories use it.
 - The settings plugin puts it first in `pluginManagement` for plugins resolved after it. The settings plugin itself,

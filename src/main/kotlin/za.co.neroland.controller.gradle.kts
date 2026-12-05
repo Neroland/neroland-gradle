@@ -15,6 +15,7 @@ import za.co.neroland.gradle.writeLegacyItemModels
 import za.co.neroland.gradle.writeLegacyPackMeta
 import za.co.neroland.gradle.writeLegacyRecipes
 import za.co.neroland.gradle.legacyMatchTool
+import za.co.neroland.gradle.CentralMirror
 import za.co.neroland.gradle.nerolandMavenCentral
 import za.co.neroland.gradle.relPath
 import java.io.File
@@ -128,11 +129,16 @@ fun Project.configureFromSettings() {
         }
         // Maven Central through Google's mirror first (Central answers matrix builds with 429), Central as fallback.
         nerolandMavenCentral(providers)
-        maven("https://maven.fabricmc.net/")
-        maven("https://maven.neoforged.net/releases/")
-        maven("https://maven.minecraftforge.net/")
+        // Neroland artifacts never come from the loader mavens either: asking them only adds requests that can fail.
+        maven("https://maven.fabricmc.net/") { content { excludeGroupByRegex(CentralMirror.NERO_GROUP) } }
+        maven("https://maven.neoforged.net/releases/") { content { excludeGroupByRegex(CentralMirror.NERO_GROUP) } }
+        maven("https://maven.minecraftforge.net/") { content { excludeGroupByRegex(CentralMirror.NERO_GROUP) } }
         if (neroland.recipeViewers) {
-            maven { name = "BlameJared"; url = uri("https://maven.blamejared.com/") } // JEI
+            maven {
+                name = "BlameJared" // JEI
+                url = uri("https://maven.blamejared.com/")
+                content { excludeGroupByRegex(CentralMirror.NERO_GROUP) }
+            }
         }
         if (neroland.terraformersMaven) {
             // Official EMI (dev.emi) for lines the unofficial 26.x port does not cover.

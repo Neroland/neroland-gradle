@@ -15,7 +15,7 @@ object CentralMirror {
     /**
      * Groups that are never on Maven Central: they come from their own repositories (Mojang, Fabric, NeoForge,
      * Forge, BlameJared, CurseMaven, TerraformersMC, Stonecutter, GitHub Packages). The mirror is never asked for
-     * them. Excluding a group here can only skip the mirror, since unfiltered `mavenCentral()` still follows it.
+     * them. Excluding a group here can only skip the mirror; `mavenCentral()` skips only [NERO_GROUP].
      */
     val NON_CENTRAL_GROUPS = listOf(
         """net\.minecraft(\..+)?""",
@@ -31,6 +31,14 @@ object CentralMirror {
         """dev\.kikugie(\..+)?""",
         """za\.co\.neroland(\..+)?""",
     )
+
+    /**
+     * Neroland Core and the sibling mods, published only to GitHub Packages (or mavenLocal). Forge nodes read them
+     * through an Ivy repository with artifact-only metadata, and Gradle keeps searching later repositories for a
+     * module with real metadata, so without this filter every Forge build asked Maven Central for each Neroland
+     * artifact and failed outright when Central answered HTTP 429.
+     */
+    const val NERO_GROUP = """za\.co\.neroland(\..+)?"""
 
     /** On unless the `neroland.centralMirror` Gradle property is `false`. */
     fun enabled(providers: ProviderFactory): Boolean =
@@ -49,5 +57,7 @@ fun RepositoryHandler.nerolandMavenCentral(providers: ProviderFactory) {
             }
         }
     }
-    mavenCentral()
+    mavenCentral {
+        mavenContent { excludeGroupByRegex(CentralMirror.NERO_GROUP) }
+    }
 }
