@@ -3,6 +3,16 @@
 All notable changes to the Neroland convention plugins. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-12-05
+
+### Fixed
+
+- Forge nodes asked Maven Central for every Neroland Core and sibling artifact. They read those through an Ivy
+  repository with artifact-only metadata, and Gradle keeps looking in later repositories for a module with real
+  metadata, so an HTTP 429 from Central failed the build even though GitHub Packages had the jar (NeroTrophies 0.5.0,
+  Forge 1.21.3). `mavenCentral()`, the Fabric, NeoForge and Forge mavens and BlameJared now exclude `za.co.neroland.*`
+  (`CentralMirror.NERO_GROUP`); Neroland artifacts resolve only from mavenLocal and GitHub Packages.
+
 ## [0.2.0] - 2026-12-03
 
 ### Fixed

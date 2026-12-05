@@ -8,6 +8,7 @@ import za.co.neroland.gradle.mainSourceSet
 import za.co.neroland.gradle.neroland
 import za.co.neroland.gradle.nerolandCoreNotation
 import za.co.neroland.gradle.nerolandEcjCheck
+import za.co.neroland.gradle.CentralMirror
 import za.co.neroland.gradle.nerolandMavenCentral
 import za.co.neroland.gradle.nerolandModMetadata
 import za.co.neroland.gradle.nerolandNodeSetup
@@ -92,7 +93,11 @@ repositories {
     maven(fg.minecraftLibsMaven)
     nerolandMavenCentral(providers) // Google's Central mirror (unless neroland.centralMirror=false), then Central
     if (settings.recipeViewers) {
-        maven { name = "BlameJared"; url = uri("https://maven.blamejared.com/") }
+        maven {
+            name = "BlameJared"
+            url = uri("https://maven.blamejared.com/")
+            content { excludeGroupByRegex(CentralMirror.NERO_GROUP) }
+        }
     }
 }
 
