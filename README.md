@@ -10,13 +10,13 @@ Requires Gradle 9.x and JDK 25 to run the build (nodes compile for Java 17, 21 o
 
 | Id | Applied in | What it does |
 |----|------------|--------------|
-| `za.co.neroland.settings` | `settings.gradle.kts` | foojay, Stonecutter, the version tree from `mc_versions` (Fabric on every line, NeoForge from 1.20.2, Forge without 1.20.5), Kotlin controller + `build.gradle.kts` central script. Puts every plugin below on the build classpath at pinned versions. |
+| `za.co.neroland.settings` | `settings.gradle.kts` | foojay, Stonecutter, the version tree from `mc_versions` (Fabric on every line; NeoForge and Forge on every line that pins `neo_version_<mc>` / `forge_version_<mc>`), Kotlin controller + `build.gradle.kts` central script. Puts every plugin below on the build classpath at pinned versions. |
 | `za.co.neroland.controller` | `stonecutter.gradle.kts` | group/version, Java release per line (17 / 21 / 25), repositories, Stonecutter processing of `common/` (main + test) with legacy renames, `resources-<mc>` overlays, legacy datapack rewrites, 1.20.x resource rewrites, static Eclipse projects, `syncModels` / `genAssets`. |
 | `za.co.neroland.neoforge` | `neoforge/build.gradle.kts` | ModDevGradle node: jar name, common source, Maven publication, Sentry JarJar, JEI/EMI, unit tests, `neoforge.mods.toml` tokens (and `mods.toml` below 1.20.5), legacy NeoForge POM variants, runs, `ecjCheck`. |
 | `za.co.neroland.forge` | `forge/build.gradle.kts` | ForgeGradle 7 node: JarJar (with the metadata split), Renamer + mixin refmaps below 1.20.5, Sentry, JEI/EMI, `mods.toml` tokens, runs, `ecjCheck`. |
 | `za.co.neroland.fabric` | `fabric/build.gradle.kts` | Loom node (`fabric-loom` on 26.x, `fabric-loom-remap` on obfuscated lines): Sentry `include`, JEI/EMI, `fabric.mod.json` tokens, per-line access widener, runs, `ecjCheck`. |
 
-Pinned plugin versions: Stonecutter 0.10, ModDevGradle 2.0.148, Fabric Loom 1.18.4, ForgeGradle 7.0.40,
+Pinned plugin versions: Stonecutter 0.10, ModDevGradle 2.0.150, Fabric Loom 1.19.7, ForgeGradle 7.0.41,
 JarJar 0.2.3, Renamer 1.1.8, foojay 1.0.0.
 
 ## Using it

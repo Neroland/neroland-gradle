@@ -12,10 +12,10 @@ dependencies {
     // settings.gradle.kts applies za.co.neroland.settings and gets all of them on its build classpath.
     implementation("org.gradle.toolchains.foojay-resolver-convention:org.gradle.toolchains.foojay-resolver-convention.gradle.plugin:1.0.0")
     implementation("dev.kikugie.stonecutter:dev.kikugie.stonecutter.gradle.plugin:0.10")
-    implementation("net.neoforged.moddev:net.neoforged.moddev.gradle.plugin:2.0.148")
-    implementation("net.fabricmc.fabric-loom:net.fabricmc.fabric-loom.gradle.plugin:1.18.4")
-    implementation("net.fabricmc.fabric-loom-remap:net.fabricmc.fabric-loom-remap.gradle.plugin:1.18.4")
-    implementation("net.minecraftforge.gradle:net.minecraftforge.gradle.gradle.plugin:7.0.40")
+    implementation("net.neoforged.moddev:net.neoforged.moddev.gradle.plugin:2.0.150")
+    implementation("net.fabricmc.fabric-loom:net.fabricmc.fabric-loom.gradle.plugin:1.19.7")
+    implementation("net.fabricmc.fabric-loom-remap:net.fabricmc.fabric-loom-remap.gradle.plugin:1.19.7")
+    implementation("net.minecraftforge.gradle:net.minecraftforge.gradle.gradle.plugin:7.0.41")
     implementation("net.minecraftforge.jarjar:net.minecraftforge.jarjar.gradle.plugin:0.2.3")
     implementation("net.minecraftforge.renamer:net.minecraftforge.renamer.gradle.plugin:1.1.8")
 }

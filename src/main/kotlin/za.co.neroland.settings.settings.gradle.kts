@@ -47,10 +47,13 @@ extensions.configure<StonecutterSettingsExtension> {
         // (mc_floor_<v> in gradle.properties).
         val mcVersions = providers.gradleProperty("mc_versions").get().split(',')
         branch("fabric") { versions(mcVersions) }
-        // NeoForge 1.20.1 uses the Forge jar. NeoForge's own artifacts start at 1.20.2.
-        branch("neoforge") { versions(mcVersions.filter { it !in listOf("1.20", "1.20.1") }) }
-        // Forge has no 1.20.5 build (its 50.x line starts at Minecraft 1.20.6).
-        branch("forge") { versions(mcVersions.filter { it != "1.20.5" }) }
+        // A NeoForge or Forge cell exists only for lines that pin that loader (`neo_version_<mc>`,
+        // `forge_version_<mc>`), so a line a loader has not released yet is simply left out of that branch and
+        // added later with one property. Today: NeoForge from 1.20.2 (1.20.1 uses the Forge jar), Forge without
+        // 1.20.5 (its 50.x line starts at 1.20.6) and without 26.4 (no Forge release yet).
+        fun pinned(key: String, mc: String) = !providers.gradleProperty("${key}_$mc").orNull.isNullOrBlank()
+        branch("neoforge") { versions(mcVersions.filter { pinned("neo_version", it) }) }
+        branch("forge") { versions(mcVersions.filter { pinned("forge_version", it) }) }
         vcsVersion.set(nerolandSettings.vcsVersion)
     }
 }

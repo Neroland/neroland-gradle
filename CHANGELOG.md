@@ -3,6 +3,17 @@
 All notable changes to the Neroland convention plugins. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-08
+
+### Changed
+
+- The NeoForge and Forge branches of the version tree now hold exactly the `mc_versions` lines that pin that loader
+  (`neo_version_<mc>`, `forge_version_<mc>`) instead of a fixed exclusion list. The result is the same for every
+  existing line (NeoForge from 1.20.2, Forge without 1.20.5), and a line a loader has not released yet, such as
+  Forge for Minecraft 26.4, is left out until its property is added.
+- Plugin updates: ModDevGradle 2.0.150, Fabric Loom and Loom Remap 1.19.7 (needs Gradle 9.8 or later), ForgeGradle
+  7.0.41.
+
 ## [0.2.1] - 2026-12-05
 
 ### Fixed
