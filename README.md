@@ -64,15 +64,21 @@ pluginManagement {
 }
 
 plugins {
-    id("za.co.neroland.settings") version "0.2.1"
+    id("za.co.neroland.settings") version "0.4.0"
 }
 
 rootProject.name = "mymod"
-
-neroland {
-    vcsVersion = "26.2"   // Stonecutter's reset point (default 26.2)
-}
 ```
+
+The main target (Stonecutter's `vcsVersion`, the state the sources are committed in) is always the newest line in
+`mc_versions`; every older line is a backport. Leave `vcsVersion` unset and it follows `mc_versions`. A repo still
+on an older main target sets it explicitly (`neroland { vcsVersion = "26.2" }`) and gets a warning on every build
+until it is switched; `-Pneroland.requireNewestMain=true` makes that a failure.
+
+To switch a repo when a new line is added: run `./gradlew "Set active project to <newest>"` (the
+`stonecutterSwitchTo<newest>` task) so Stonecutter rewrites the `//?` comments and `stonecutter active`, remove
+`vcsVersion` from `settings.gradle.kts`, set `minecraft_version=<newest>` in `gradle.properties`, then build every
+cell. Keep the switch in its own commit.
 
 Set `gpr.user` / `gpr.key` (a token with `read:packages`) in `~/.gradle/gradle.properties`, or `GITHUB_ACTOR` /
 `GITHUB_TOKEN` in CI. Without credentials only Maven Local is consulted, and an unguarded repository with null

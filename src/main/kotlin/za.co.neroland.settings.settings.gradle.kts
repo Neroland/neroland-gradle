@@ -37,6 +37,26 @@ pluginManager.apply("org.gradle.toolchains.foojay-resolver-convention")
 pluginManager.apply("dev.kikugie.stonecutter")
 
 val nerolandSettings = extensions.create("neroland", NerolandSettingsExtension::class.java)
+// The main target is always the newest Minecraft line; every older line is a backport.
+val newestLine = providers.gradleProperty("mc_versions").map { NerolandSettingsExtension.newestLine(it) }
+nerolandSettings.vcsVersion.convention(newestLine)
+
+// A repo whose main target is not the newest line still builds, with a warning; `neroland.requireNewestMain=true`
+// turns the warning into a failure (for CI once every repo is switched). Switching rewrites the `//?` comments in
+// the sources, so it is a Stonecutter switch (`stonecutterSwitchTo<newest>`) plus this setting, in the repo itself.
+gradle.settingsEvaluated {
+    val main = nerolandSettings.vcsVersion.get()
+    val newest = newestLine.get()
+    if (main != newest) {
+        val message = "Main target (vcsVersion) is $main, but the newest Minecraft line in mc_versions is $newest. " +
+            "Switch with stonecutterSwitchTo$newest, then drop vcsVersion from settings.gradle.kts (it defaults " +
+            "to the newest line) and set minecraft_version=$newest."
+        if (providers.gradleProperty("neroland.requireNewestMain").orNull == "true") {
+            throw org.gradle.api.GradleException(message)
+        }
+        org.gradle.api.logging.Logging.getLogger("neroland").warn("WARNING: $message")
+    }
+}
 
 extensions.configure<StonecutterSettingsExtension> {
     // Kotlin DSL: the controller is stonecutter.gradle.kts and every node runs its branch's build.gradle.kts.
