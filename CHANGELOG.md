@@ -7,11 +7,21 @@ All notable changes to the Neroland convention plugins. The format follows
 
 ### Changed
 
-- The main target (`neroland { vcsVersion }`, Stonecutter's reset point) now defaults to the newest line in
-  `mc_versions` instead of 26.2; every older line is a backport. Repos that set `vcsVersion` explicitly build exactly
-  as before.
+- The main target (Stonecutter's reset point) now defaults to the newest line in `mc_versions` instead of 26.2;
+  every older line is a backport. A mod whose sources are still in the 26.2 state must set
+  `neroland.vcsVersion=26.2` in `gradle.properties` when it moves to this version, or switch its sources first.
 - A build whose main target is not the newest line logs a warning naming the switch to run;
   `-Pneroland.requireNewestMain=true` turns it into a failure.
+
+## [0.3.1] - 2026-12-10
+
+### Fixed
+
+- A mod whose `mc_versions` has no 26.2 line could not be configured: the settings plugin handed Stonecutter the
+  fixed reset point 26.2 while it was applied, before the mod's `neroland { vcsVersion = ... }` block ran
+  ("VCS project '26.2' doesn't match any registered subproject"). The reset point is now the `neroland.vcsVersion`
+  Gradle property when set, else 26.2 when the mod builds that line, else the last entry of `mc_versions`. Every
+  existing mod builds 26.2, so its reset point is unchanged.
 
 ## [0.3.0] - 2026-12-08
 

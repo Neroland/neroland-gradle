@@ -64,21 +64,23 @@ pluginManagement {
 }
 
 plugins {
-    id("za.co.neroland.settings") version "0.4.0"
+    id("za.co.neroland.settings") version "0.3.1"
 }
 
 rootProject.name = "mymod"
+
 ```
 
-The main target (Stonecutter's `vcsVersion`, the state the sources are committed in) is always the newest line in
-`mc_versions`; every older line is a backport. Leave `vcsVersion` unset and it follows `mc_versions`. A repo still
-on an older main target sets it explicitly (`neroland { vcsVersion = "26.2" }`) and gets a warning on every build
-until it is switched; `-Pneroland.requireNewestMain=true` makes that a failure.
+The main target (Stonecutter's reset point, the state the sources are committed in) is always the newest line in
+`mc_versions`; every older line is a backport. A repo whose sources are still in an older line's state sets the
+Gradle property `neroland.vcsVersion` (in `gradle.properties`, e.g. `neroland.vcsVersion=26.2`) and gets a warning on
+every build until it is switched; `-Pneroland.requireNewestMain=true` makes that a failure. A `vcsVersion` in the
+`neroland { }` block of `settings.gradle.kts` is read too late to matter; use the property.
 
-To switch a repo when a new line is added: run `./gradlew "Set active project to <newest>"` (the
-`stonecutterSwitchTo<newest>` task) so Stonecutter rewrites the `//?` comments and `stonecutter active`, remove
-`vcsVersion` from `settings.gradle.kts`, set `minecraft_version=<newest>` in `gradle.properties`, then build every
-cell. Keep the switch in its own commit.
+To switch a repo when a new line is added: run `./gradlew stonecutterSwitchTo<newest>` (the "Set active project to
+<newest>" task) so Stonecutter rewrites the `//?` comments and `stonecutter active`, remove `neroland.vcsVersion`
+(and the dead `vcsVersion` line in `settings.gradle.kts`), set `minecraft_version=<newest>`, then build every cell.
+Keep the switch in its own commit.
 
 Set `gpr.user` / `gpr.key` (a token with `read:packages`) in `~/.gradle/gradle.properties`, or `GITHUB_ACTOR` /
 `GITHUB_TOKEN` in CI. Without credentials only Maven Local is consulted, and an unguarded repository with null
