@@ -3,6 +3,16 @@
 All notable changes to the Neroland convention plugins. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] - 2026-12-10
+
+### Fixed
+
+- A mod whose `mc_versions` has no 26.2 line could not be configured: the settings plugin handed Stonecutter the
+  fixed reset point 26.2 while it was applied, before the mod's `neroland { vcsVersion = ... }` block ran
+  ("VCS project '26.2' doesn't match any registered subproject"). The reset point is now the `neroland.vcsVersion`
+  Gradle property when set, else 26.2 when the mod builds that line, else the last entry of `mc_versions`. Every
+  existing mod builds 26.2, so its reset point is unchanged.
+
 ## [0.3.0] - 2026-12-08
 
 ### Changed

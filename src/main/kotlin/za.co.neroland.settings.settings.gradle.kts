@@ -54,6 +54,12 @@ extensions.configure<StonecutterSettingsExtension> {
         fun pinned(key: String, mc: String) = !providers.gradleProperty("${key}_$mc").orNull.isNullOrBlank()
         branch("neoforge") { versions(mcVersions.filter { pinned("neo_version", it) }) }
         branch("forge") { versions(mcVersions.filter { pinned("forge_version", it) }) }
+        // Stonecutter reads this while the plugin is applied, before the mod's own `neroland { }` block runs, so
+        // the reset point is settled here: the `neroland.vcsVersion` Gradle property, else 26.2 when the mod builds
+        // that line, else the newest line in mc_versions (a mod that builds only 26.3 resets to 26.3).
+        val vcsDefault = providers.gradleProperty("neroland.vcsVersion").orNull?.takeIf { it.isNotBlank() }
+            ?: if ("26.2" in mcVersions) "26.2" else mcVersions.last()
+        nerolandSettings.vcsVersion.convention(vcsDefault)
         vcsVersion.set(nerolandSettings.vcsVersion)
     }
 }
