@@ -64,7 +64,7 @@ pluginManagement {
 }
 
 plugins {
-    id("za.co.neroland.settings") version "0.3.1"
+    id("za.co.neroland.settings") version "0.4.0"
 }
 
 rootProject.name = "mymod"
