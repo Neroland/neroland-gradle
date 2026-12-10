@@ -55,11 +55,23 @@ extensions.configure<StonecutterSettingsExtension> {
         branch("neoforge") { versions(mcVersions.filter { pinned("neo_version", it) }) }
         branch("forge") { versions(mcVersions.filter { pinned("forge_version", it) }) }
         // Stonecutter reads this while the plugin is applied, before the mod's own `neroland { }` block runs, so
-        // the reset point is settled here: the `neroland.vcsVersion` Gradle property, else 26.2 when the mod builds
-        // that line, else the newest line in mc_versions (a mod that builds only 26.3 resets to 26.3).
-        val vcsDefault = providers.gradleProperty("neroland.vcsVersion").orNull?.takeIf { it.isNotBlank() }
-            ?: if ("26.2" in mcVersions) "26.2" else mcVersions.last()
+        // the reset point is settled here: the `neroland.vcsVersion` Gradle property, else the newest line in
+        // mc_versions. The main target is always the newest line; every older line is a backport.
+        val newest = NerolandSettingsExtension.newestLine(mcVersions)
+        val vcsDefault = providers.gradleProperty("neroland.vcsVersion").orNull?.takeIf { it.isNotBlank() } ?: newest
         nerolandSettings.vcsVersion.convention(vcsDefault)
         vcsVersion.set(nerolandSettings.vcsVersion)
+        // A repo still on an older main target builds, with a warning; `neroland.requireNewestMain=true` makes it a
+        // failure (for CI once every repo is switched). Switching rewrites the `//?` comments in the sources, so it
+        // is a Stonecutter switch in the repo itself (see the README).
+        if (vcsDefault != newest) {
+            val message = "Main target (neroland.vcsVersion) is $vcsDefault, but the newest Minecraft line in " +
+                "mc_versions is $newest. Switch with stonecutterSwitchTo$newest, then remove neroland.vcsVersion " +
+                "from gradle.properties and set minecraft_version=$newest."
+            if (providers.gradleProperty("neroland.requireNewestMain").orNull == "true") {
+                throw org.gradle.api.GradleException(message)
+            }
+            org.gradle.api.logging.Logging.getLogger("neroland").warn("WARNING: $message")
+        }
     }
 }

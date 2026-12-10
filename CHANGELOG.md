@@ -3,6 +3,16 @@
 All notable changes to the Neroland convention plugins. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-10
+
+### Changed
+
+- The main target (Stonecutter's reset point) now defaults to the newest line in `mc_versions` instead of 26.2;
+  every older line is a backport. A mod whose sources are still in the 26.2 state must set
+  `neroland.vcsVersion=26.2` in `gradle.properties` when it moves to this version, or switch its sources first.
+- A build whose main target is not the newest line logs a warning naming the switch to run;
+  `-Pneroland.requireNewestMain=true` turns it into a failure.
+
 ## [0.3.1] - 2026-12-10
 
 ### Fixed
