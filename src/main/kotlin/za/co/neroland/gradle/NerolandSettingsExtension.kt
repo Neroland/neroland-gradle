@@ -6,6 +6,10 @@ import javax.inject.Inject
 
 /** `neroland { }` in settings.gradle.kts. */
 abstract class NerolandSettingsExtension @Inject constructor(objects: ObjectFactory) {
-    /** Stonecutter's reset point for commits / default checkout. */
-    val vcsVersion: Property<String> = objects.property(String::class.java).convention("26.2")
+    /**
+     * Stonecutter's reset point for commits / default checkout. The settings plugin gives it its value when it is
+     * applied: the `neroland.vcsVersion` Gradle property, else 26.2 when `mc_versions` has it, else the last entry
+     * of `mc_versions`. Set the Gradle property to choose another line.
+     */
+    val vcsVersion: Property<String> = objects.property(String::class.java)
 }

@@ -64,15 +64,15 @@ pluginManagement {
 }
 
 plugins {
-    id("za.co.neroland.settings") version "0.2.1"
+    id("za.co.neroland.settings") version "0.3.1"
 }
 
 rootProject.name = "mymod"
 
-neroland {
-    vcsVersion = "26.2"   // Stonecutter's reset point (default 26.2)
-}
 ```
+
+Stonecutter's reset point is 26.2 when `mc_versions` has that line, else the last entry of `mc_versions`. Set the
+Gradle property `neroland.vcsVersion` (in `gradle.properties`) to choose another line.
 
 Set `gpr.user` / `gpr.key` (a token with `read:packages`) in `~/.gradle/gradle.properties`, or `GITHUB_ACTOR` /
 `GITHUB_TOKEN` in CI. Without credentials only Maven Local is consulted, and an unguarded repository with null
