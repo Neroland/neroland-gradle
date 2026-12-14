@@ -108,7 +108,7 @@ dependencies {
     }
     // EventBus 7's compile-time validator; Forge before 1.21.6 ships EventBus 6, which it cannot validate.
     if (node.eval(">=1.21.6")) {
-        "annotationProcessor"("net.minecraftforge:eventbus-validator:7.0.6")
+        "annotationProcessor"("net.minecraftforge:eventbus-validator:7.0.7")
     }
 
     nerolandCoreNotation()?.let {

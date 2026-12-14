@@ -3,6 +3,15 @@
 All notable changes to the Neroland convention plugins. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-14
+
+### Changed
+
+- Plugin updates: Stonecutter 0.10.1, Fabric Loom and Loom Remap 1.20.2, ForgeGradle 7.0.42, Renamer 1.2.0
+  (ModDevGradle 2.0.150, JarJar 0.2.3 and foojay 1.0.0 are already the newest).
+- Library defaults: Sentry 8.68.0 (`sentryVersion`), ecj 3.47.0 (`ecjVersion`), Forge EventBus validator 7.0.7.
+- Gradle wrapper 9.9.4.
+
 ## [0.4.0] - 2026-12-10
 
 ### Changed

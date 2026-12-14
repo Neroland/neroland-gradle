@@ -110,7 +110,7 @@ open class NerolandExtension(project: Project) {
     // ---- loaders -----------------------------------------------------------------------------------
 
     /** Sentry SDK version: the compile dependency and the bundled jar on every loader. */
-    var sentryVersion: String = "8.64.0"
+    var sentryVersion: String = "8.68.0"
 
     private var mixinConfigsOverride: List<String>? = null
 
@@ -155,7 +155,7 @@ open class NerolandExtension(project: Project) {
     val metadataTokens: MutableMap<String, Any?> = linkedMapOf()
 
     /** The Eclipse compiler `ecjCheck` runs. Pinned so analysis is reproducible. */
-    var ecjVersion: String = "3.46.100"
+    var ecjVersion: String = "3.47.0"
 
     // ---- python helpers ----------------------------------------------------------------------------
 

@@ -16,8 +16,8 @@ Requires Gradle 9.x and JDK 25 to run the build (nodes compile for Java 17, 21 o
 | `za.co.neroland.forge` | `forge/build.gradle.kts` | ForgeGradle 7 node: JarJar (with the metadata split), Renamer + mixin refmaps below 1.20.5, Sentry, JEI/EMI, `mods.toml` tokens, runs, `ecjCheck`. |
 | `za.co.neroland.fabric` | `fabric/build.gradle.kts` | Loom node (`fabric-loom` on 26.x, `fabric-loom-remap` on obfuscated lines): Sentry `include`, JEI/EMI, `fabric.mod.json` tokens, per-line access widener, runs, `ecjCheck`. |
 
-Pinned plugin versions: Stonecutter 0.10, ModDevGradle 2.0.150, Fabric Loom 1.19.7, ForgeGradle 7.0.41,
-JarJar 0.2.3, Renamer 1.1.8, foojay 1.0.0.
+Pinned plugin versions: Stonecutter 0.10.1, ModDevGradle 2.0.150, Fabric Loom 1.20.2, ForgeGradle 7.0.42,
+JarJar 0.2.3, Renamer 1.2.0, foojay 1.0.0.
 
 ## Using it
 
@@ -64,7 +64,7 @@ pluginManagement {
 }
 
 plugins {
-    id("za.co.neroland.settings") version "0.4.0"
+    id("za.co.neroland.settings") version "0.5.0"
 }
 
 rootProject.name = "mymod"
@@ -172,7 +172,7 @@ Every default is Neroland Core's behaviour.
 | `legacyItemModels` | `true` | 1.20.x: derive `models/item` from the `items/` definitions. |
 | `legacyLootMatchTool` | `true` | 1.20-1.20.4: rewrite loot `match_tool` predicates. |
 | `legacyAdvancementBackgrounds` | `false` | Below 1.21.5: rewrite advancement backgrounds to texture paths. |
-| `sentryVersion` | `8.64.0` | Sentry SDK compiled against and bundled on every loader. |
+| `sentryVersion` | `8.68.0` | Sentry SDK compiled against and bundled on every loader. |
 | `mixinConfigs` | `<modId>-common.mixins.json` | Configs for the legacy manifest entry, mods.toml and Forge refmaps. |
 | `logoFile` | `<modId>_logo.png` | `mod_logo_entry` target. |
 | `testLoaders` | `neoforge` | Loaders that run `common/src/test/java`. |
@@ -182,7 +182,7 @@ Every default is Neroland Core's behaviour.
 | `forgeJarJarMetadataSplit` | `true` | Forge: JarJar metadata only in the `-all` jar. |
 | `fabricLegacyAccessWidener` | `{ "$it.accesswidener" }` | Obfuscated Fabric lines: file under `fabric/src/main/accesswidener/`. |
 | `metadataTokens` | empty | Extra template tokens for every loader. |
-| `ecjVersion` | `3.46.100` | Eclipse compiler used by `ecjCheck`. |
+| `ecjVersion` | `3.47.0` | Eclipse compiler used by `ecjCheck`. |
 | `syncModels` | `true` | Register `syncModels` (`tools/model_sync.py --multiloader`, args `-PmodelSyncArgs`). |
 | `genAssetsScripts` | `gen_textures.py`, `gen_bbmodels.py` | Scripts `genAssets` runs (`--multiloader` + `-PgenAssetsArgs`); empty = no task. |
 
