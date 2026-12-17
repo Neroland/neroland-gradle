@@ -151,6 +151,19 @@ if (legacyForge) {
     tasks.named("assemble") { dependsOn("renameReleaseJar") }
 }
 
+// MinecraftForge reads mixin configs only from the jar manifest's MixinConfigs attribute; the [[mixins]] tables in
+// mods.toml are NeoForge's and Forge ignores them. Below 1.20.5 the renamer block above writes the attribute (with the
+// refmap). From 1.21 Forge runs on official names, so the configs need no refmap, only the attribute, on the plain jar
+// and on the jarJar ("-all") release jar alike. 1.20.6 is left out: its Mixin 0.8.5 has no JAVA_21 compatibility
+// level, and a required config it rejects would stop the game from starting.
+if (settings.mixinConfigs.isNotEmpty() && node.eval(">=1.21")) {
+    listOf("jar", "jarJar").forEach { name ->
+        tasks.named<Jar>(name) {
+            manifest.attributes(mapOf("MixinConfigs" to settings.mixinConfigs.joinToString(",")))
+        }
+    }
+}
+
 // mods.toml. The forge dependency is floored at the compiled build (`forge_version_range`): Forge adds API inside a
 // major, so "any 54.x" let an early 54.x crash at mod construction. loaderVersion (javafml) stays at the major.
 nerolandModMetadata(mapOf(

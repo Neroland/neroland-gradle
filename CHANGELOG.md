@@ -3,6 +3,15 @@
 All notable changes to the Neroland convention plugins. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-17
+
+### Fixed
+
+- Forge 1.21 and newer: the jar and the jarJar release jar now carry the `MixinConfigs` manifest attribute for every
+  config in `mixinConfigs`. Forge reads mixin configs only from that attribute (the `[[mixins]]` tables in mods.toml
+  are NeoForge's), so until now no Nero mixin was applied on Forge 1.21+. Forge 1.20.6 is unchanged: its Mixin 0.8.5
+  cannot read the configs' JAVA_21 compatibility level.
+
 ## [0.5.0] - 2026-12-14
 
 ### Changed
