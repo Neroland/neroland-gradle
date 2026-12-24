@@ -368,13 +368,8 @@ fun Project.configureFromSettings() {
         }
     }
 
-    // 1.20.x resource shapes: pack.mcmeta format, plural datapack folders, Java 17 mixin compatibility, the Forge
-    // refmap, item models and loot match_tool predicates.
-    if (name == "1.20" || name.startsWith("1.20.")) {
-        val packFormats = mapOf(
-                "1.20" to listOf(15, 15), "1.20.1" to listOf(15, 15), "1.20.2" to listOf(18, 18),
-                "1.20.3" to listOf(22, 26), "1.20.4" to listOf(22, 26), "1.20.5" to listOf(32, 41), "1.20.6" to listOf(32, 41)
-        ).getValue(name)
+    // Below 1.21.4 there are no `items/` definitions: an item without a `models/item/<id>.json` shows as missing.
+    if (name.startsWith("1.20") || name in setOf("1.21", "1.21.1", "1.21.2", "1.21.3")) {
         val modId = neroland.modId
         if (neroland.legacyItemModels) {
             val assets = File(commonResources, "assets/$modId")
@@ -390,6 +385,16 @@ fun Project.configureFromSettings() {
             }
             the<SourceSetContainer>()["main"].resources.srcDir(files(out).builtBy(legacyItemModels))
         }
+    }
+
+    // 1.20.x resource shapes: pack.mcmeta format, plural datapack folders, Java 17 mixin compatibility, the Forge
+    // refmap and loot match_tool predicates.
+    if (name == "1.20" || name.startsWith("1.20.")) {
+        val packFormats = mapOf(
+                "1.20" to listOf(15, 15), "1.20.1" to listOf(15, 15), "1.20.2" to listOf(18, 18),
+                "1.20.3" to listOf(22, 26), "1.20.4" to listOf(22, 26), "1.20.5" to listOf(32, 41), "1.20.6" to listOf(32, 41)
+        ).getValue(name)
+        val modId = neroland.modId
         val mixinConfigs = neroland.mixinConfigs
         val lootMatchTool = neroland.legacyLootMatchTool && javaRelease == 17
         tasks.named<ProcessResources>("processResources") {

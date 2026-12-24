@@ -98,7 +98,7 @@ open class NerolandExtension(project: Project) {
     val legacyRecipes = LegacyRecipesSpec()
     fun legacyRecipes(action: LegacyRecipesSpec.() -> Unit) = legacyRecipes.action()
 
-    /** 1.20.x: derive `models/item/<id>.json` from the 1.21.4+ `items/` definitions. */
+    /** Below 1.21.4: derive `models/item/<id>.json` from the 1.21.4+ `items/` definitions. */
     var legacyItemModels: Boolean = true
 
     /** 1.20-1.20.4: rewrite loot `match_tool` predicates to the pre-1.20.5 form. */
