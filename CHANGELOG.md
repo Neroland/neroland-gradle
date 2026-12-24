@@ -3,6 +3,13 @@
 All notable changes to the Neroland convention plugins. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.6.1] - 2026-12-24
+
+### Fixed
+
+- `legacyItemModels` now also covers 1.21.1 and 1.21.3. Item definitions (`items/<id>.json`) only exist from 1.21.4, so
+  on those two lines every block item without a `models/item/<id>.json` of its own showed the missing model.
+
 ## [0.6.0] - 2026-12-17
 
 ### Fixed

@@ -118,7 +118,7 @@ fun writeLegacyAdvancements(base: File, outDir: File) {
     }
 }
 
-/** 1.20.x: one `models/item/<id>.json` (parent only) per 1.21.4+ `items/<id>.json` that has no model yet. */
+/** Below 1.21.4: one `models/item/<id>.json` (parent only) per 1.21.4+ `items/<id>.json` that has no model yet. */
 fun writeLegacyItemModels(assets: File, destination: File, modId: String) {
     val models = File(destination, "assets/$modId/models/item")
     models.mkdirs()
@@ -127,7 +127,7 @@ fun writeLegacyItemModels(assets: File, destination: File, modId: String) {
             val model = jsonMap(jsonMap(JsonSlurper().parse(definition))["model"])
             val parent = model["model"]
             if (model["type"] != "minecraft:model" || !(parent is String && parent.startsWith("$modId:block/"))) {
-                throw GradleException("Unsupported 1.20 item model: ${definition.name}")
+                throw GradleException("Unsupported legacy item model: ${definition.name}")
             }
             File(models, definition.name).writeText(JsonOutput.toJson(mapOf("parent" to parent)))
         }

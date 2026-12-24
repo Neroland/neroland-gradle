@@ -64,7 +64,7 @@ pluginManagement {
 }
 
 plugins {
-    id("za.co.neroland.settings") version "0.6.0"
+    id("za.co.neroland.settings") version "0.6.1"
 }
 
 rootProject.name = "mymod"
@@ -169,7 +169,7 @@ Every default is Neroland Core's behaviour.
 | `coreRenames` | `true` | Start the legacy rename list with Core's baseline (`NerolandExtension.CORE_RENAMES`). |
 | `rename(below, from, to)` | none | Appends a regex rename applied to `common/` for nodes below `below`. |
 | `legacyRecipes { enabled; unlocks; ingredientKeys; transform { } }` | on, unlocks on | Pre-1.21.2 recipe rewrite (object ingredients, 1.20.x results, recipe-unlock advancements below 1.20.5). |
-| `legacyItemModels` | `true` | 1.20.x: derive `models/item` from the `items/` definitions. |
+| `legacyItemModels` | `true` | Below 1.21.4: derive `models/item` from the `items/` definitions. |
 | `legacyLootMatchTool` | `true` | 1.20-1.20.4: rewrite loot `match_tool` predicates. |
 | `legacyAdvancementBackgrounds` | `false` | Below 1.21.5: rewrite advancement backgrounds to texture paths. |
 | `sentryVersion` | `8.68.0` | Sentry SDK compiled against and bundled on every loader. |
