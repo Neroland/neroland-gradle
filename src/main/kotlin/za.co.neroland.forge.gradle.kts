@@ -80,6 +80,11 @@ forgeRuns.configureEach {
     if (project.hasProperty("${settings.modId}Debug")) {
         jvmArgs("-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=*:5005")
     }
+    // A dev run loads the mod from its class folder, which has no manifest to name the mixin configs (see the jar
+    // block below), so Mixin is told about them directly. Same versions as there.
+    if (node.eval(">=1.21")) {
+        settings.mixinConfigs.forEach { args("--mixin.config", it) }
+    }
 }
 forgeRuns.register("client")
 forgeRuns.register("server") {
