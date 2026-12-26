@@ -3,6 +3,14 @@
 All notable changes to the Neroland convention plugins. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.6.3] - 2026-12-26
+
+### Fixed
+
+- Forge development runs (`runClient`, `runServer`) apply the mod's own mixins on Minecraft 1.21 and newer. Forge reads
+  mixin configs only from a jar's manifest, and a development run has no jar, so the mixins were silently left out.
+  Built jars are unchanged.
+
 ## [0.6.2] - 2026-12-26
 
 ### Fixed
