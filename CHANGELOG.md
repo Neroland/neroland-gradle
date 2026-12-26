@@ -3,6 +3,17 @@
 All notable changes to the Neroland convention plugins. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.6.2] - 2026-12-26
+
+### Fixed
+
+- Fabric builds no longer ask Maven Central for artifacts it does not have. Loom adds its own Central repository
+  without a content filter, so each Fabric cell asked Central for `net.fabricmc:*`, for sibling mods remapped by Loom
+  (`remapped.*`) and for Loom's layered mappings (`loom:mappings`). Under a full release matrix Central answered some of
+  those with HTTP 429 and the cell failed. Central is now skipped for every group that has its own repository, whichever
+  plugin declared it, and no remote repository is asked for the two groups that exist only in Loom's cache.
+- This build resolves plugin markers from the Gradle plugin portal before Maven Central.
+
 ## [0.6.1] - 2026-12-24
 
 ### Fixed
