@@ -1,4 +1,5 @@
 import dev.kikugie.stonecutter.build.StonecutterBuildExtension
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
 import org.gradle.authentication.http.BasicAuthentication
 import org.gradle.plugins.ide.eclipse.model.Classpath
 import org.gradle.plugins.ide.eclipse.model.EclipseModel
@@ -84,6 +85,18 @@ afterEvaluate {
 fun Project.configureFromSettings() {
     val javaRelease = extra["javaRelease"] as Int
     val isForgeBranch = parent?.name == "forge"
+
+    // Loom declares Central on its own, without a content filter, so every Fabric node asked it for Fabric's own
+    // artifacts and for what Loom keeps on disk. Central answers a matrix of those with 429, which fails the cell.
+    // So the filters go on every repository of the project, whichever plugin added it.
+    repositories.withType<MavenArtifactRepository>().configureEach {
+        if (CentralMirror.isCentral(this)) {
+            CentralMirror.skipOnCentral(this)
+        }
+        if (url.scheme != "file") {
+            CentralMirror.skipLocalGroups(this)
+        }
+    }
 
     repositories {
         if (neroland.useMavenLocalFirst()) {

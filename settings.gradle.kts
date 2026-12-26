@@ -18,8 +18,10 @@ dependencyResolutionManagement {
                 mavenContent { releasesOnly() }
             }
         }
-        mavenCentral()
+        // The portal before Central: plugin markers (foojay, Forge's renamer) are only there, and asking Central for
+        // them first fails the build when Central answers 429.
         gradlePluginPortal()
+        mavenCentral()
     }
 }
 
